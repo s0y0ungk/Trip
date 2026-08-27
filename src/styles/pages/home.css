@@ -1,0 +1,236 @@
+.page-home {
+  padding-top: var(--space-6);
+  padding-bottom: var(--space-10);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+.home-top {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+/* Hero */
+.hero {
+  position: relative;
+  overflow: hidden;
+}
+
+.hero-label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 6px var(--space-4) 6px var(--space-3);
+  border: 1px dashed var(--color-primary-dark);
+  border-radius: var(--radius-pill);
+  font-size: var(--font-size-sm);
+  color: var(--color-primary-dark);
+  letter-spacing: 0.06em;
+  margin-bottom: var(--space-3);
+}
+
+.hero-title {
+  color: var(--color-text);
+  font-size: 44px;
+  letter-spacing: -0.02em;
+}
+
+.hero-sub {
+  margin-top: var(--space-2);
+  font-size: var(--font-size-md);
+  color: var(--color-text-secondary);
+}
+
+.hero-decoration {
+  margin: var(--space-4) 0;
+  color: var(--color-primary-dark);
+}
+
+.hero-image {
+  position: relative;
+  margin-top: var(--space-5);
+  height: 240px;
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  background: linear-gradient(165deg, #eaf7fb 0%, var(--color-primary) 46%, var(--color-primary-dark) 100%);
+  border: 1px solid var(--color-border);
+  box-shadow: var(--shadow-float);
+}
+
+.hero-image-sun {
+  position: absolute;
+  top: -60px;
+  right: -40px;
+  width: 180px;
+  height: 180px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.9) 0%, rgba(255, 255, 255, 0) 70%);
+}
+
+.hero-image-horizon {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 42%;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.55) 100%);
+}
+
+.hero-image-cloud-1 {
+  top: 22%;
+  left: 12%;
+  width: 46px;
+  height: 18px;
+}
+
+.hero-image-cloud-2 {
+  top: 40%;
+  right: 18%;
+  width: 30px;
+  height: 12px;
+}
+
+.hero-weather {
+  position: absolute;
+  top: var(--space-4);
+  right: var(--space-4);
+}
+
+.hero-weather .weather-badge--card {
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(4px);
+  border-color: transparent;
+}
+
+.hero-image-caption {
+  position: absolute;
+  left: var(--space-4);
+  bottom: var(--space-4);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(4px);
+  border-radius: var(--radius-pill);
+  font-size: var(--font-size-xs);
+  color: var(--color-text);
+  box-shadow: var(--shadow-soft);
+}
+
+/* Trip info card */
+.trip-info-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.trip-info-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.trip-info-date {
+  font-size: var(--font-size-base);
+  color: var(--color-text);
+}
+
+.trip-info-top-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.trip-edit-btn {
+  width: 32px;
+  height: 32px;
+  color: var(--color-text-secondary);
+}
+
+.trip-info-empty {
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: var(--space-4);
+}
+
+.trip-info-empty-message {
+  font-size: var(--font-size-base);
+  color: var(--color-text-secondary);
+}
+
+.trip-info-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border-top: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--color-border);
+  padding: var(--space-4) 0;
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.stat strong {
+  font-size: var(--font-size-lg);
+  font-weight: 400;
+  color: var(--color-text);
+}
+
+.stat span {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
+  letter-spacing: 0.04em;
+}
+
+/* Today's plan */
+.today-plan {
+  position: relative;
+}
+
+.today-plan-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  padding: var(--space-8) var(--space-5);
+  text-align: center;
+  background: var(--color-white);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-soft);
+}
+
+@media (min-width: 768px) {
+  .home-top {
+    flex-direction: row;
+    align-items: stretch;
+  }
+
+  .hero,
+  .trip-info-card {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .trip-info-card {
+    justify-content: center;
+  }
+}
+
+@media (min-width: 1280px) {
+  .page-home {
+    gap: var(--space-10);
+  }
+
+  .hero-title {
+    font-size: 56px;
+  }
+}

@@ -1,0 +1,21 @@
+@import "./styles/base/reset.css";
+@import "./styles/base/variables.css";
+@import "./styles/base/typography.css";
+
+@import "./styles/utilities/utility.css";
+
+@import "./styles/components/button.css";
+@import "./styles/components/card.css";
+@import "./styles/components/navigation.css";
+@import "./styles/components/timeline.css";
+@import "./styles/components/decoration.css";
+@import "./styles/components/modal.css";
+@import "./styles/components/form.css";
+@import "./styles/components/weather.css";
+@import "./styles/components/map.css";
+
+@import "./styles/pages/home.css";
+@import "./styles/pages/itinerary.css";
+@import "./styles/pages/places.css";
+@import "./styles/pages/expenses.css";
+@import "./styles/pages/checklist.css";

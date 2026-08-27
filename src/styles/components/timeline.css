@@ -1,0 +1,171 @@
+.timeline {
+  display: flex;
+  flex-direction: column;
+}
+
+.timeline-item {
+  display: grid;
+  grid-template-columns: 46px 44px 1fr;
+  gap: var(--space-3);
+  align-items: stretch;
+}
+
+.timeline-time {
+  padding-top: var(--space-4);
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.timeline-marker {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.timeline-dot {
+  width: 44px;
+  height: 44px;
+  min-height: 44px;
+  border-radius: 50%;
+  background: var(--color-primary);
+  color: var(--color-primary-dark);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--font-size-lg);
+  flex-shrink: 0;
+  box-shadow: 0 0 0 4px var(--color-background), var(--shadow-soft);
+}
+
+.timeline-dot.is-sky {
+  background: var(--color-primary);
+  color: var(--color-primary-dark);
+}
+
+.timeline-dot.is-green {
+  background: var(--color-point);
+  color: var(--color-point-dark);
+}
+
+.timeline-line {
+  flex: 1;
+  width: 0;
+  min-height: var(--space-6);
+  margin: 6px 0;
+  border-left: 1.5px dashed var(--color-border);
+}
+
+.timeline-item:last-child .timeline-line {
+  border-color: transparent;
+}
+
+.timeline-content {
+  padding: var(--space-4) var(--space-5);
+  margin-bottom: var(--space-5);
+  background: var(--color-white);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-soft);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-width: 0;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+@media (min-width: 768px) {
+  .timeline-content:hover {
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-card);
+  }
+}
+
+.timeline-content-main {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.timeline-title {
+  font-size: var(--font-size-base);
+  color: var(--color-text);
+}
+
+.timeline-desc {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.timeline-place {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: var(--font-size-xs);
+  color: var(--color-primary-dark);
+}
+
+.timeline-content-side {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-shrink: 0;
+}
+
+/* Schedule card "..." menu */
+.schedule-menu {
+  position: relative;
+}
+
+.schedule-menu-popover {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  z-index: 20;
+  min-width: 140px;
+  padding: var(--space-2);
+  background: var(--color-white);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
+}
+
+.schedule-menu-item {
+  display: block;
+  width: 100%;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  text-align: left;
+  font-size: var(--font-size-sm);
+  color: var(--color-text);
+}
+
+.schedule-menu-item:active {
+  background: var(--color-background);
+}
+
+.schedule-menu-item.is-danger {
+  color: var(--color-error);
+}
+
+.schedule-menu-confirm {
+  width: 220px;
+}
+
+.schedule-menu-confirm-text {
+  margin-bottom: var(--space-3);
+  padding: 0 var(--space-1);
+  font-size: var(--font-size-sm);
+  color: var(--color-text);
+}
+
+.schedule-menu-delete-btn {
+  background: var(--color-error);
+  color: var(--color-white);
+}

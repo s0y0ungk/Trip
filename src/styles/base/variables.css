@@ -1,0 +1,61 @@
+:root {
+  /* Color */
+  --color-primary: #bfe8f5;
+  --color-primary-dark: #6fc4e3;
+
+  --color-point: #cfe8b4;
+  --color-point-dark: #9bcf70;
+
+  --color-white: #ffffff;
+  --color-background: #f8fcfd;
+
+  --color-text: #263238;
+  --color-text-secondary: #78909c;
+  --color-border: #e8f1f4;
+  --color-error: #e08585;
+
+  /* Radius */
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --radius-xl: 32px;
+  --radius-pill: 999px;
+
+  /* Shadow */
+  --shadow-soft: 0 4px 14px rgba(111, 196, 227, 0.1);
+  --shadow-card: 0 2px 6px rgba(38, 54, 60, 0.04), 0 14px 28px rgba(111, 196, 227, 0.14);
+  --shadow-float: 0 18px 36px rgba(111, 196, 227, 0.22);
+
+  /* Layout */
+  --max-width: 1280px;
+  --header-height: 56px;
+  --bottom-nav-height: 64px;
+  --sidebar-width: 96px;
+
+  /* Spacing */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+
+  /* Font size */
+  --font-size-xs: 12px;
+  --font-size-sm: 13px;
+  --font-size-base: 15px;
+  --font-size-md: 16px;
+  --font-size-lg: 18px;
+  --font-size-xl: 21px;
+  --font-size-2xl: 25px;
+  --font-size-3xl: 30px;
+
+  /* Z-index */
+  --z-header: 100;
+  --z-nav: 100;
+  --z-fab: 90;
+  --z-modal: 300;
+}

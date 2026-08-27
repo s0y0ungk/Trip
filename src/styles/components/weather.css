@@ -1,0 +1,50 @@
+.weather-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.weather-badge-icon {
+  font-size: var(--font-size-md);
+  line-height: 1;
+}
+
+.weather-badge-temp {
+  font-size: var(--font-size-sm);
+  color: var(--color-text);
+}
+
+.weather-badge-destination,
+.weather-badge-label {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
+}
+
+.weather-badge--card {
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--space-3) var(--space-4);
+  min-width: 84px;
+  background: var(--color-white);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-soft);
+}
+
+.weather-badge--card .weather-badge-icon {
+  font-size: 26px;
+}
+
+.weather-badge--card .weather-badge-temp {
+  font-size: var(--font-size-lg);
+  color: var(--color-text);
+}
+
+.weather-badge--compact {
+  gap: 3px;
+}
+
+.weather-badge--compact .weather-badge-temp {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
+}

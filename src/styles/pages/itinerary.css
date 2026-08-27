@@ -1,0 +1,106 @@
+.page-itinerary {
+  padding-top: var(--space-6);
+  padding-bottom: var(--space-10);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.itinerary-date-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.itinerary-date-row .date-tabs {
+  flex: 1;
+  min-width: 0;
+}
+
+.itinerary-date-row .weather-badge {
+  flex-shrink: 0;
+}
+
+.date-tabs {
+  display: flex;
+  gap: var(--space-2);
+  overflow-x: auto;
+  padding-bottom: 2px;
+  scrollbar-width: none;
+}
+
+.date-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.date-tab {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-white);
+  border: 1px solid var(--color-border);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  min-width: 84px;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.date-tab .date-tab-day {
+  font-size: var(--font-size-base);
+  color: inherit;
+}
+
+.date-tab .date-tab-weekday {
+  font-size: var(--font-size-xs);
+  letter-spacing: 0.04em;
+}
+
+.date-tab.is-active {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: var(--color-text);
+  box-shadow: var(--shadow-soft);
+  transform: translateY(-2px);
+}
+
+.itinerary-body {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.itinerary-add-row {
+  display: flex;
+}
+
+.itinerary-add-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+}
+
+.itinerary-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+  padding: var(--space-10) var(--space-5);
+  text-align: center;
+  background: var(--color-white);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-soft);
+}
+
+@media (min-width: 1200px) {
+  .itinerary-body {
+    max-width: 760px;
+  }
+}

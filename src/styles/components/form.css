@@ -1,0 +1,95 @@
+/* Shared "label above input" field box, used by the place-link import form
+ * and the create/edit-trip form. */
+.field-box {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-background);
+  border: 1px solid var(--color-border);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.field-box-label {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
+}
+
+.field-box input,
+.field-box select {
+  border: none;
+  outline: none;
+  width: 100%;
+  background: transparent;
+  font-family: inherit;
+  font-size: var(--font-size-base);
+  color: var(--color-text);
+  padding: 0;
+  min-height: 22px;
+}
+
+.field-box select {
+  appearance: auto;
+}
+
+.field-box input::placeholder {
+  color: var(--color-text-secondary);
+}
+
+.field-box:focus-within {
+  border-color: var(--color-primary-dark);
+  box-shadow: 0 0 0 3px rgba(111, 196, 227, 0.18);
+}
+
+.field-box.has-error {
+  border-color: var(--color-error);
+}
+
+.field-box.has-error:focus-within {
+  box-shadow: 0 0 0 3px rgba(224, 133, 133, 0.18);
+}
+
+/* Generic field row: stacked on mobile, side-by-side from tablet up. */
+.field-row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+/* Generic cancel/confirm action row used by preview and form cards. */
+.form-actions {
+  display: flex;
+  gap: var(--space-3);
+  margin-top: var(--space-1);
+}
+
+.form-actions .btn {
+  flex: 1;
+}
+
+@media (min-width: 768px) {
+  .field-row {
+    flex-direction: row;
+  }
+
+  .field-row .field-box {
+    flex: 1;
+  }
+
+  .form-actions {
+    margin-top: auto;
+  }
+
+  .form-actions .btn {
+    flex: 0 0 auto;
+    min-width: 120px;
+  }
+}
+
+/* Create/edit trip form */
+.create-trip-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
