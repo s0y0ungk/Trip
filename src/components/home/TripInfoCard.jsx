@@ -2,7 +2,7 @@ import Icon from "../common/Icon";
 import { formatWon } from "../../data/mockData";
 import { isTripEmpty, formatDateLabel, countTripDays, getDDayLabel } from "../../utils/trip";
 
-function TripInfoCard({ tripInfo, placesCount, budget, onViewSummary, onCreateTrip }) {
+function TripInfoCard({ tripInfo, placesCount, budget, onViewSummary, onCreateTrip, onShare }) {
   if (isTripEmpty(tripInfo)) {
     return (
       <section className="trip-info-card card card-pad-lg card-hover trip-info-empty">
@@ -48,6 +48,9 @@ function TripInfoCard({ tripInfo, placesCount, budget, onViewSummary, onCreateTr
 
       <button type="button" className="btn btn-primary btn-block" onClick={onViewSummary}>
         여행 요약 보기
+      </button>
+      <button type="button" className="btn btn-outline btn-block" onClick={onShare}>
+        여행 공유하기 ↗
       </button>
     </section>
   );

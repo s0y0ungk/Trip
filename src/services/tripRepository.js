@@ -270,6 +270,17 @@ function scheduleUpdatesToRow(updates) {
   return row;
 }
 
+/** Groups flat day + schedule rows into the client's nested itineraryDays
+ * shape — shared by fetchTripData() and getSharedTripByToken() so both read
+ * paths reshape the same way. */
+function buildItineraryDaysTree(dayRows, scheduleRows) {
+  return dayRows.map((day) => ({
+    id: day.id,
+    date: day.date,
+    items: scheduleRows.filter((row) => row.day_id === day.id).map(scheduleFromRow),
+  }));
+}
+
 /** Finds (or, atomically via upsert, creates) the itinerary_days row for
  * this trip+date and returns its id. Relies on a UNIQUE(trip_id, date)
  * constraint (added by the migration) so two rapid inserts for the same
@@ -425,11 +436,7 @@ export async function fetchTripData() {
     if (schedulesRes.error) throw schedulesRes.error;
     const scheduleRows = schedulesRes.data || [];
 
-    const itineraryDays = dayRows.map((day) => ({
-      id: day.id,
-      date: day.date,
-      items: scheduleRows.filter((row) => row.day_id === day.id).map(scheduleFromRow),
-    }));
+    const itineraryDays = buildItineraryDaysTree(dayRows, scheduleRows);
 
     return {
       tripInfo: tripFromRow(tripRow),
@@ -441,5 +448,121 @@ export async function fetchTripData() {
   } catch (err) {
     logFailure("fetchTripData, keeping local state", err);
     return null;
+  }
+}
+
+// ---- read-only sharing ------------------------------------------------
+
+/** 32 random bytes (256 bits) as a hex string — long enough that guessing
+ * is infeasible, which is the actual security boundary for a bearer-token
+ * share link (see the migration file for why this can't be an RLS rule). */
+function generateShareToken() {
+  const bytes = crypto.getRandomValues(new Uint8Array(32));
+  return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+const UNIQUE_VIOLATION = "23505";
+
+/** The current active share link's token for a trip, or null if none —
+ * owner-only (trip_shares RLS only lets the trip's owner read its rows). */
+export async function getActiveShareLink(tripId) {
+  if (!isSupabaseConfigured) return null;
+  try {
+    await ensureSession();
+    const { data, error } = await supabase
+      .from("trip_shares")
+      .select("share_token")
+      .eq("trip_id", tripId)
+      .eq("is_active", true)
+      .limit(1)
+      .maybeSingle();
+    if (error) throw error;
+    return data ? data.share_token : null;
+  } catch (err) {
+    logFailure("getActiveShareLink", err);
+    return null;
+  }
+}
+
+/** Creates a brand-new active share link, retrying on the astronomically
+ * unlikely event of a token collision. */
+export async function createShareLink(tripId) {
+  if (!isSupabaseConfigured) return null;
+  try {
+    await ensureSession();
+    for (let attempt = 0; attempt < 3; attempt += 1) {
+      const token = generateShareToken();
+      const { data, error } = await supabase
+        .from("trip_shares")
+        .insert({ trip_id: tripId, share_token: token, is_active: true })
+        .select("share_token")
+        .single();
+      if (!error) return data.share_token;
+      if (error.code !== UNIQUE_VIOLATION) throw error;
+    }
+    throw new Error("could not generate a unique share token after 3 attempts");
+  } catch (err) {
+    logFailure("createShareLink", err);
+    return null;
+  }
+}
+
+/** Reuses the trip's current active share link if one exists, otherwise
+ * creates a new one — "여행 공유하기" should show the same link every time
+ * until the owner explicitly turns sharing off. */
+export async function getOrCreateShareLink(tripId) {
+  const existing = await getActiveShareLink(tripId);
+  if (existing) return existing;
+  return createShareLink(tripId);
+}
+
+/** Turns off the trip's current active share link(s). Owner-only via RLS —
+ * a non-owner session has no rows to match here at all. */
+export async function deactivateShareLink(tripId) {
+  if (!isSupabaseConfigured) return false;
+  try {
+    await ensureSession();
+    const { error } = await supabase
+      .from("trip_shares")
+      .update({ is_active: false })
+      .eq("trip_id", tripId)
+      .eq("is_active", true);
+    if (error) throw error;
+    return true;
+  } catch (err) {
+    logFailure("deactivateShareLink", err);
+    return false;
+  }
+}
+
+/**
+ * Fetches a trip (+ every child table) for an anonymous viewer via the
+ * get_shared_trip() Postgres function — the only path a non-owner has to
+ * this data (see the migration file). Returns
+ * `{ status: "ok", tripInfo, itineraryDays, placesList, expenseItems, checklistItems }`
+ * or `{ status: "not_found" | "inactive" | "error" }`. Reuses the exact same
+ * row mappers as fetchTripData() since the function returns raw-column JSON.
+ */
+export async function getSharedTripByToken(token) {
+  if (!isSupabaseConfigured) return { status: "error" };
+  try {
+    await ensureSession();
+    const { data, error } = await supabase.rpc("get_shared_trip", { p_token: token });
+    if (error) throw error;
+    if (!data || data.status !== "ok") {
+      return { status: data?.status || "error" };
+    }
+
+    return {
+      status: "ok",
+      tripInfo: tripFromRow(data.trip),
+      itineraryDays: buildItineraryDaysTree(data.itineraryDays || [], data.schedules || []),
+      placesList: (data.places || []).map(placeFromRow),
+      expenseItems: (data.expenses || []).map(expenseFromRow),
+      checklistItems: (data.checklistItems || []).map(checklistItemFromRow),
+    };
+  } catch (err) {
+    logFailure("getSharedTripByToken", err);
+    return { status: "error" };
   }
 }

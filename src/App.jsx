@@ -3,6 +3,7 @@ import Header from "./components/common/Header";
 import NavBar from "./components/common/NavBar";
 import TripSummaryModal from "./components/common/TripSummaryModal";
 import CreateTripModal from "./components/common/CreateTripModal";
+import ShareModal from "./components/common/ShareModal";
 import HomePage from "./app/home/HomePage";
 import ItineraryPage from "./app/itinerary/ItineraryPage";
 import PlacesPage from "./app/places/PlacesPage";
@@ -65,6 +66,7 @@ function App() {
 
   const [isSummaryOpen, setIsSummaryOpen] = useState(false);
   const [isCreateTripOpen, setIsCreateTripOpen] = useState(false);
+  const [isShareOpen, setIsShareOpen] = useState(false);
 
   useEffect(() => {
     saveTripState({ tripInfo, itineraryDays, placesList, expenseItems, checklistItems });
@@ -272,6 +274,7 @@ function App() {
             onAddPlace={() => navigate("places")}
             onOpenSummary={() => setIsSummaryOpen(true)}
             onCreateTrip={() => setIsCreateTripOpen(true)}
+            onShare={() => setIsShareOpen(true)}
             onGoToItinerary={() => navigate("itinerary")}
           />
         );
@@ -294,6 +297,7 @@ function App() {
         onSubmit={handleCreateTrip}
         tripInfo={tripInfo}
       />
+      <ShareModal open={isShareOpen} onClose={() => setIsShareOpen(false)} tripId={tripInfo.id} />
     </div>
   );
 }

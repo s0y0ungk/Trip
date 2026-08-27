@@ -11,6 +11,7 @@ function HomePage({
   onAddPlace,
   onOpenSummary,
   onCreateTrip,
+  onShare,
   onGoToItinerary,
 }) {
   return (
@@ -23,6 +24,7 @@ function HomePage({
           budget={budget}
           onViewSummary={onOpenSummary}
           onCreateTrip={onCreateTrip}
+          onShare={onShare}
         />
       </div>
 

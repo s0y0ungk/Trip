@@ -2,7 +2,7 @@ import { useState } from "react";
 import Icon from "../common/Icon";
 import ItemMenu from "../common/ItemMenu";
 
-function ChecklistItem({ item, onToggle, onUpdateTitle, onDelete }) {
+function ChecklistItem({ item, onToggle, onUpdateTitle, onDelete, readOnly = false }) {
   const [isEditing, setIsEditing] = useState(false);
   const [draftTitle, setDraftTitle] = useState(item.title);
 
@@ -16,6 +16,19 @@ function ChecklistItem({ item, onToggle, onUpdateTitle, onDelete }) {
     if (trimmed && trimmed !== item.title) onUpdateTitle(item.id, trimmed);
     setIsEditing(false);
   };
+
+  if (readOnly) {
+    return (
+      <div className={`checklist-item card${item.checked ? " is-checked" : ""}`}>
+        <span className={`checklist-check${item.checked ? " is-checked" : ""}`} aria-hidden="true">
+          {item.checked && <Icon name="check" size={14} strokeWidth={2.4} />}
+        </span>
+        <span className="checklist-label-btn">
+          <span className="checklist-label">{item.title}</span>
+        </span>
+      </div>
+    );
+  }
 
   return (
     <div className={`checklist-item card card-hover${item.checked ? " is-checked" : ""}`}>

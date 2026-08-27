@@ -137,6 +137,48 @@
   color: var(--color-text);
 }
 
+.share-modal-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.share-modal-subtitle {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+}
+
+.share-modal-note {
+  display: flex;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-background);
+}
+
+.share-modal-note strong {
+  display: block;
+  margin-bottom: 2px;
+  font-size: var(--font-size-sm);
+  color: var(--color-text);
+}
+
+.share-modal-note p {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
+}
+
+.share-modal-copy-message {
+  font-size: var(--font-size-xs);
+  color: var(--color-primary-dark);
+}
+
+.share-modal-status {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+  text-align: center;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .modal-overlay,
   .modal-sheet {
