@@ -19,7 +19,7 @@ function isLikelyUrl(value) {
   }
 }
 
-function PlacesPage({ tripInfo, placesList, onAddPlace, onUpdatePlace, onBack }) {
+function PlacesPage({ tripInfo, placesList, onAddPlace, onUpdatePlace, onDeletePlace, onBack }) {
   const [category, setCategory] = useState("전체");
   const [keyword, setKeyword] = useState("");
   const [viewMode, setViewMode] = useState("list"); // list | map
@@ -72,8 +72,8 @@ function PlacesPage({ tripInfo, placesList, onAddPlace, onUpdatePlace, onBack })
       category: finalData.category,
       description: finalData.description,
       url: finalData.url,
-      latitude: null,
-      longitude: null,
+      latitude: typeof finalData.latitude === "number" ? finalData.latitude : null,
+      longitude: typeof finalData.longitude === "number" ? finalData.longitude : null,
       createdAt: new Date().toISOString(),
     };
     onAddPlace(newPlace);
@@ -142,7 +142,7 @@ function PlacesPage({ tripInfo, placesList, onAddPlace, onUpdatePlace, onBack })
         <>
           <div className="place-list">
             {filteredPlaces.map((place) => (
-              <PlaceCard key={place.id} place={place} />
+              <PlaceCard key={place.id} place={place} onDelete={onDeletePlace} />
             ))}
           </div>
 

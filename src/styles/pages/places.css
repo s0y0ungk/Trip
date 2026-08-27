@@ -267,6 +267,13 @@
   gap: var(--space-2);
 }
 
+.place-card-top-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-shrink: 0;
+}
+
 .place-card-name {
   font-size: var(--font-size-base);
   color: var(--color-text);
@@ -326,6 +333,43 @@
 
 .place-add-btn:active {
   transform: scale(0.9);
+}
+
+/* Delete confirm — rendered in normal flow inside the card body (not a
+   floating popover) so it's always exactly as wide as the card content and
+   can never overflow the card or the viewport, at any breakpoint. */
+.place-card-confirm {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  margin-top: var(--space-2);
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--color-background);
+  border: 1px solid var(--color-border);
+}
+
+.place-card-confirm-text {
+  margin: 0 0 var(--space-3);
+  font-size: var(--font-size-sm);
+  color: var(--color-text);
+}
+
+.place-card-confirm-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-2);
+}
+
+.place-card-confirm-actions .btn {
+  min-height: 40px;
+  padding: 0 var(--space-2);
+  font-size: var(--font-size-sm);
+}
+
+.place-card-confirm-delete {
+  background: var(--color-error);
+  color: var(--color-white);
 }
 
 @media (min-width: 768px) {

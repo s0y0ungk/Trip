@@ -1,19 +1,21 @@
+import ChecklistAddForm from "../../components/checklist/ChecklistAddForm";
 import ChecklistItem from "../../components/checklist/ChecklistItem";
-import { checklistItems } from "../../data/mockData";
 
-function ChecklistPage({ checkedIds, onToggleItem }) {
-  const progress = checklistItems.length
-    ? Math.round((checkedIds.length / checklistItems.length) * 100)
-    : 0;
+function ChecklistPage({ checklistItems, onAddItem, onToggleItem, onUpdateItemTitle, onDeleteItem }) {
+  const checkedCount = checklistItems.filter((item) => item.checked).length;
+  const progress = checklistItems.length ? Math.round((checkedCount / checklistItems.length) * 100) : 0;
 
   return (
     <div className="page-checklist container">
       <h1 className="page-title">준비물</h1>
+      <p className="text-secondary text-sm">여행에 필요한 준비물을 적어보세요.</p>
+
+      <ChecklistAddForm onAdd={onAddItem} />
 
       <div className="checklist-progress-wrap">
         <div className="checklist-progress">
           <span className="text-secondary text-sm">
-            {checkedIds.length} / {checklistItems.length} 완료
+            {checkedCount} / {checklistItems.length} 완료
           </span>
           <span className="text-secondary text-sm">{progress}%</span>
         </div>
@@ -31,12 +33,13 @@ function ChecklistPage({ checkedIds, onToggleItem }) {
             <ChecklistItem
               key={item.id}
               item={item}
-              checked={checkedIds.includes(item.id)}
               onToggle={onToggleItem}
+              onUpdateTitle={onUpdateItemTitle}
+              onDelete={onDeleteItem}
             />
           ))
         ) : (
-          <p className="text-secondary text-sm">아직 준비물이 없어요.</p>
+          <p className="text-secondary text-sm">아직 준비물이 없어요. 위에서 첫 준비물을 추가해보세요.</p>
         )}
       </div>
     </div>

@@ -1,7 +1,10 @@
+import { useState } from "react";
 import Icon from "../common/Icon";
+import ItemMenu from "../common/ItemMenu";
 
-function PlaceCard({ place }) {
+function PlaceCard({ place, onDelete }) {
   const description = place.description ?? place.desc ?? "";
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
 
   return (
     <article className="place-card card card-hover">
@@ -17,7 +20,10 @@ function PlaceCard({ place }) {
       <div className="place-card-body">
         <div className="place-card-top">
           <h3 className="place-card-name">{place.name}</h3>
-          <span className="place-card-category">{place.category}</span>
+          <div className="place-card-top-actions">
+            <span className="place-card-category">{place.category}</span>
+            {onDelete && <ItemMenu label={place.name} onRequestDelete={() => setConfirmingDelete(true)} />}
+          </div>
         </div>
         {description && <p className="place-card-desc">{description}</p>}
         {place.address && <p className="place-card-address">{place.address}</p>}
@@ -38,6 +44,24 @@ function PlaceCard({ place }) {
             <Icon name="plus" size={16} strokeWidth={2} />
           </button>
         </div>
+
+        {confirmingDelete && (
+          <div className="place-card-confirm">
+            <p className="place-card-confirm-text">이 장소를 삭제할까요?</p>
+            <div className="place-card-confirm-actions">
+              <button type="button" className="btn btn-outline" onClick={() => setConfirmingDelete(false)}>
+                취소
+              </button>
+              <button
+                type="button"
+                className="btn place-card-confirm-delete"
+                onClick={() => onDelete(place.id)}
+              >
+                삭제
+              </button>
+            </div>
+          </div>
+        )}
       </div>
     </article>
   );

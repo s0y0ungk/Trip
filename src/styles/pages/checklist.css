@@ -6,6 +6,34 @@
   gap: var(--space-5);
 }
 
+.checklist-add-row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.checklist-add-field {
+  flex: 1;
+  min-width: 0;
+}
+
+.checklist-add-btn {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+@media (min-width: 768px) {
+  .checklist-add-row {
+    flex-direction: row;
+    align-items: stretch;
+    max-width: 640px;
+  }
+
+  .checklist-add-btn {
+    min-width: 140px;
+  }
+}
+
 .checklist-progress {
   display: flex;
   align-items: center;
@@ -45,6 +73,13 @@
   text-align: left;
 }
 
+.checklist-check-btn {
+  flex-shrink: 0;
+  background: none;
+  border: none;
+  padding: 0;
+}
+
 .checklist-check {
   width: 26px;
   height: 26px;
@@ -63,16 +98,39 @@
   box-shadow: var(--shadow-soft);
 }
 
-.checklist-label {
+.checklist-label-btn {
   flex: 1;
+  min-width: 0;
+  background: none;
+  border: none;
+  padding: 0;
+  text-align: left;
+}
+
+.checklist-label {
+  display: block;
   font-size: var(--font-size-base);
   color: var(--color-text);
+  overflow-wrap: break-word;
 }
 
 .checklist-item.is-checked .checklist-label {
   color: var(--color-text-secondary);
   text-decoration: line-through;
   opacity: 0.7;
+}
+
+.checklist-edit-input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  border-bottom: 1.5px solid var(--color-primary-dark);
+  outline: none;
+  background: transparent;
+  padding: 2px 0;
+  font-family: inherit;
+  font-size: var(--font-size-base);
+  color: var(--color-text);
 }
 
 @media (min-width: 768px) {

@@ -5,9 +5,9 @@ import ScheduleModal from "../../components/itinerary/ScheduleModal";
 import WeatherBadge from "../../components/weather/WeatherBadge";
 import Icon from "../../components/common/Icon";
 import { getTripDateRange, getDateParts } from "../../utils/trip";
-import { addScheduleItem, updateScheduleItem, removeScheduleItem, sortItemsByTime } from "../../utils/schedule";
+import { sortItemsByTime } from "../../utils/schedule";
 
-function ItineraryPage({ tripInfo, itineraryDays, onChangeItineraryDays, placesList }) {
+function ItineraryPage({ tripInfo, itineraryDays, onAddSchedule, onUpdateSchedule, onDeleteSchedule, placesList }) {
   const dateRange = getTripDateRange(tripInfo.startDate, tripInfo.endDate);
 
   const [activeDate, setActiveDate] = useState(dateRange[0] ?? null);
@@ -30,18 +30,16 @@ function ItineraryPage({ tripInfo, itineraryDays, onChangeItineraryDays, placesL
   const handleSubmitSchedule = (values) => {
     if (!currentDate) return;
     if (modalState.editingItem) {
-      onChangeItineraryDays(updateScheduleItem(itineraryDays, currentDate, modalState.editingItem.id, values));
+      onUpdateSchedule(currentDate, modalState.editingItem.id, values);
     } else {
-      onChangeItineraryDays(
-        addScheduleItem(itineraryDays, currentDate, { id: `schedule-${Date.now()}`, ...values })
-      );
+      onAddSchedule(currentDate, { id: `schedule-${Date.now()}`, ...values });
     }
     closeModal();
   };
 
   const handleDeleteSchedule = (itemId) => {
     if (!currentDate) return;
-    onChangeItineraryDays(removeScheduleItem(itineraryDays, currentDate, itemId));
+    onDeleteSchedule(currentDate, itemId);
   };
 
   return (

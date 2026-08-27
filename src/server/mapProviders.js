@@ -1,5 +1,10 @@
+import { importFromNaverMap } from "./naverPlace.js";
+
 const PROVIDER_HOSTS = [
-  { provider: "naver-map", hosts: ["map.naver.com", "naver.me"] },
+  {
+    provider: "naver-map",
+    hosts: ["map.naver.com", "naver.me", "m.place.naver.com", "pcmap.place.naver.com", "place.naver.com"],
+  },
   { provider: "kakao-map", hosts: ["map.kakao.com", "place.map.kakao.com"] },
   { provider: "google-maps", hosts: ["maps.google.com", "goo.gl", "maps.app.goo.gl"] },
 ];
@@ -13,14 +18,22 @@ export function detectMapProvider(parsedUrl) {
 }
 
 /**
- * Extension point for a real map-provider lookup (e.g. Google Places API)
- * once GOOGLE_MAPS_API_KEY is configured. Returns null when no key is set
- * so the caller falls back to Open Graph metadata — the app must keep
- * working with zero API keys configured.
+ * Extension point for a dedicated map-provider lookup. Naver map/place
+ * links are handled directly (no API key needed — see naverPlace.js);
+ * Google Maps links fall back to Open Graph metadata until
+ * GOOGLE_MAPS_API_KEY is configured. Returns null so the caller falls back
+ * to generic Open Graph scraping — the app must keep working when a
+ * provider-specific lookup can't produce a result.
  */
 export async function enrichWithMapProvider(provider, parsedUrl) {
+  if (!parsedUrl) return null;
+
+  if (provider === "naver-map") {
+    return importFromNaverMap(parsedUrl);
+  }
+
   const googleKey = process.env.GOOGLE_MAPS_API_KEY;
-  if (!googleKey || provider !== "google-maps" || !parsedUrl) {
+  if (!googleKey || provider !== "google-maps") {
     return null;
   }
   // Placeholder for a future Places API call. Left unimplemented on purpose

@@ -1,0 +1,52 @@
+/* "..." edit/delete popover (ItemMenu) — shared by schedule, expense,
+   place, and checklist cards. */
+.item-menu {
+  position: relative;
+}
+
+.item-menu-popover {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  z-index: 20;
+  min-width: 140px;
+  padding: var(--space-2);
+  background: var(--color-white);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
+}
+
+.item-menu-item {
+  display: block;
+  width: 100%;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  text-align: left;
+  font-size: var(--font-size-sm);
+  color: var(--color-text);
+}
+
+.item-menu-item:active {
+  background: var(--color-background);
+}
+
+.item-menu-item.is-danger {
+  color: var(--color-error);
+}
+
+.item-menu-confirm {
+  width: 220px;
+}
+
+.item-menu-confirm-text {
+  margin-bottom: var(--space-3);
+  padding: 0 var(--space-1);
+  font-size: var(--font-size-sm);
+  color: var(--color-text);
+}
+
+.item-menu-delete-btn {
+  background: var(--color-error);
+  color: var(--color-white);
+}

@@ -1,9 +1,14 @@
 import { useEffect, useRef, useState } from "react";
 import Icon from "./Icon";
 
-/** Small "..." popover used by schedule/expense cards — offers 편집/삭제,
- * with delete asking for inline confirmation before calling onDelete. */
-function ItemMenu({ label, confirmText = "삭제할까요?", onEdit, onDelete }) {
+/** Small "..." popover used by schedule/expense/place/checklist cards —
+ * offers 편집/삭제. By default, 삭제 opens an inline confirm inside this same
+ * floating popover before calling onDelete. Pass onRequestDelete instead
+ * of relying on that popover confirm when the caller wants to render its
+ * own confirm UI elsewhere (e.g. anchored to a narrower parent card where
+ * a floating popover would overflow) — 삭제 then just closes the menu and
+ * calls onRequestDelete(), and onDelete/confirmText are ignored. */
+function ItemMenu({ label, confirmText = "삭제할까요?", onEdit, onDelete, onRequestDelete }) {
   const [mode, setMode] = useState("closed"); // closed | menu | confirm
   const containerRef = useRef(null);
 
@@ -20,7 +25,7 @@ function ItemMenu({ label, confirmText = "삭제할까요?", onEdit, onDelete })
   }, [mode]);
 
   return (
-    <div className="schedule-menu" ref={containerRef}>
+    <div className="item-menu" ref={containerRef}>
       <button
         type="button"
         className="icon-btn"
@@ -32,33 +37,46 @@ function ItemMenu({ label, confirmText = "삭제할까요?", onEdit, onDelete })
       </button>
 
       {mode === "menu" && (
-        <div className="schedule-menu-popover">
+        <div className="item-menu-popover">
+          {onEdit && (
+            <button
+              type="button"
+              className="item-menu-item"
+              onClick={() => {
+                setMode("closed");
+                onEdit();
+              }}
+            >
+              편집
+            </button>
+          )}
           <button
             type="button"
-            className="schedule-menu-item"
+            className="item-menu-item is-danger"
             onClick={() => {
-              setMode("closed");
-              onEdit();
+              if (onRequestDelete) {
+                setMode("closed");
+                onRequestDelete();
+              } else {
+                setMode("confirm");
+              }
             }}
           >
-            편집
-          </button>
-          <button type="button" className="schedule-menu-item is-danger" onClick={() => setMode("confirm")}>
             삭제
           </button>
         </div>
       )}
 
-      {mode === "confirm" && (
-        <div className="schedule-menu-popover schedule-menu-confirm">
-          <p className="schedule-menu-confirm-text">{confirmText}</p>
+      {mode === "confirm" && !onRequestDelete && (
+        <div className="item-menu-popover item-menu-confirm">
+          <p className="item-menu-confirm-text">{confirmText}</p>
           <div className="form-actions">
             <button type="button" className="btn btn-outline" onClick={() => setMode("closed")}>
               취소
             </button>
             <button
               type="button"
-              className="btn schedule-menu-delete-btn"
+              className="btn item-menu-delete-btn"
               onClick={() => {
                 setMode("closed");
                 onDelete();

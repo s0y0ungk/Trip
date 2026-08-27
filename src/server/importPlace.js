@@ -2,10 +2,13 @@ import { assertSafeUrl, UrlValidationError, UrlUnreachableError } from "./urlGua
 import { extractMeta, decodeEntities } from "./extractMeta.js";
 import { guessCategory } from "./categorize.js";
 import { detectMapProvider, enrichWithMapProvider } from "./mapProviders.js";
+import { fetchHtml as fetchHtmlRaw, HttpFetchError } from "./httpFetch.js";
 
-const FETCH_TIMEOUT_MS = 8000;
-const USER_AGENT = "Mozilla/5.0 (compatible; TripPlaceBot/1.0; +https://example.invalid/bot)";
-const MAX_BODY_BYTES = 2_000_000; // 2MB cap while reading the response body
+const FETCH_ERROR_MESSAGES = {
+  TIMEOUT: "장소 정보를 불러오지 못했어요. 잠시 후 다시 시도해주세요.",
+  FETCH_FAILED: "이 링크에서는 장소 정보를 가져오지 못했어요.",
+  NOT_HTML: "이 링크에서는 장소 정보를 가져오지 못했어요.",
+};
 
 export class PlaceImportError extends Error {
   constructor(code, message) {
@@ -24,63 +27,24 @@ function resolveUrl(value, base) {
 }
 
 async function fetchHtml(parsedUrl) {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
-
-  let response;
   try {
-    response = await fetch(parsedUrl.toString(), {
-      signal: controller.signal,
-      redirect: "follow",
-      headers: {
-        "User-Agent": USER_AGENT,
-        Accept: "text/html,application/xhtml+xml",
-      },
-    });
+    const { html } = await fetchHtmlRaw(parsedUrl);
+    return html;
   } catch (err) {
-    if (err.name === "AbortError") {
-      throw new PlaceImportError("TIMEOUT", "장소 정보를 불러오지 못했어요. 잠시 후 다시 시도해주세요.");
+    if (err instanceof HttpFetchError) {
+      console.error(`[places-import] HTML_FETCH_FAILED (${err.code})`, { url: parsedUrl.toString(), reason: err.message });
+      throw new PlaceImportError(err.code, FETCH_ERROR_MESSAGES[err.code] || FETCH_ERROR_MESSAGES.FETCH_FAILED);
     }
-    throw new PlaceImportError("FETCH_FAILED", "장소 정보를 불러오지 못했어요. 잠시 후 다시 시도해주세요.");
-  } finally {
-    clearTimeout(timer);
+    throw err;
   }
-
-  if (!response.ok) {
-    throw new PlaceImportError("FETCH_FAILED", "이 링크에서는 장소 정보를 가져오지 못했어요.");
-  }
-
-  const contentType = response.headers.get("content-type") || "";
-  if (!contentType.includes("text/html") && !contentType.includes("xml")) {
-    throw new PlaceImportError("NOT_HTML", "이 링크에서는 장소 정보를 가져오지 못했어요.");
-  }
-
-  const reader = response.body?.getReader?.();
-  if (!reader) {
-    return response.text();
-  }
-
-  const decoder = new TextDecoder();
-  let html = "";
-  let bytesRead = 0;
-  for (;;) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    bytesRead += value.byteLength;
-    html += decoder.decode(value, { stream: true });
-    if (bytesRead >= MAX_BODY_BYTES) {
-      await reader.cancel();
-      break;
-    }
-  }
-  return html;
 }
 
 /**
- * Fetches a place page and extracts a normalized place record. First-pass
- * implementation reads Open Graph / basic metadata only (no map-provider
- * scraping), with an extension point (mapProviders.js) for a real map API
- * once an API key is configured.
+ * Fetches a place page and extracts a normalized place record. Naver map
+ * links are handled by a dedicated scraper (mapProviders.js -> naverPlace.js,
+ * no API key needed); everything else falls back to generic Open Graph /
+ * basic metadata, with an extension point for a real Google Places API
+ * lookup once GOOGLE_MAPS_API_KEY is configured.
  */
 export async function importPlaceFromUrl(rawUrl) {
   if (!rawUrl || typeof rawUrl !== "string" || !rawUrl.trim()) {
@@ -101,9 +65,16 @@ export async function importPlaceFromUrl(rawUrl) {
   }
 
   const provider = detectMapProvider(parsedUrl);
-  const providerResult = await enrichWithMapProvider(provider, parsedUrl);
-  if (providerResult) {
-    return providerResult;
+  if (provider) {
+    try {
+      const providerResult = await enrichWithMapProvider(provider, parsedUrl);
+      if (providerResult) {
+        return providerResult;
+      }
+    } catch (err) {
+      console.error("[places-import] PROVIDER_ERROR", { provider, url: parsedUrl.toString(), reason: err.message });
+      // fall through to generic Open Graph scraping below
+    }
   }
 
   const html = await fetchHtml(parsedUrl);
@@ -115,7 +86,11 @@ export async function importPlaceFromUrl(rawUrl) {
   const category = guessCategory(`${name} ${description}`);
 
   if (!name && !description && !image) {
+    console.error("[places-import] METADATA_MISSING", { url: parsedUrl.toString() });
     throw new PlaceImportError("NO_DATA", "이 링크에서는 장소 정보를 가져오지 못했어요.");
+  }
+  if (!name) {
+    console.error("[places-import] NAME_EXTRACTION_FAILED", { url: parsedUrl.toString() });
   }
 
   return {
@@ -125,5 +100,7 @@ export async function importPlaceFromUrl(rawUrl) {
     category,
     description,
     url: resolveUrl(meta.ogUrl, parsedUrl) || parsedUrl.toString(),
+    latitude: null,
+    longitude: null,
   };
 }

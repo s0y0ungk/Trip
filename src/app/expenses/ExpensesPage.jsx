@@ -4,9 +4,8 @@ import ExpenseCard from "../../components/expenses/ExpenseCard";
 import ExpenseModal from "../../components/expenses/ExpenseModal";
 import Icon from "../../components/common/Icon";
 import { calcTotalExpense } from "../../data/mockData";
-import { addExpense, updateExpense, removeExpense } from "../../utils/expenses";
 
-function ExpensesPage({ expenseItems, onChangeExpenseItems }) {
+function ExpensesPage({ expenseItems, onAddExpense, onUpdateExpense, onDeleteExpense }) {
   const [modalState, setModalState] = useState({ open: false, editingItem: null });
 
   const openAddModal = () => setModalState({ open: true, editingItem: null });
@@ -15,15 +14,15 @@ function ExpensesPage({ expenseItems, onChangeExpenseItems }) {
 
   const handleSubmitExpense = (values) => {
     if (modalState.editingItem) {
-      onChangeExpenseItems(updateExpense(expenseItems, modalState.editingItem.id, values));
+      onUpdateExpense(modalState.editingItem.id, values);
     } else {
-      onChangeExpenseItems(addExpense(expenseItems, { id: `expense-${Date.now()}`, ...values }));
+      onAddExpense({ id: `expense-${Date.now()}`, ...values });
     }
     closeModal();
   };
 
   const handleDeleteExpense = (id) => {
-    onChangeExpenseItems(removeExpense(expenseItems, id));
+    onDeleteExpense(id);
   };
 
   return (

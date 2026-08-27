@@ -39,7 +39,7 @@ export function loadTripState(defaults) {
     itineraryDays: Array.isArray(parsed.itineraryDays) ? parsed.itineraryDays : defaults.itineraryDays,
     placesList: Array.isArray(parsed.placesList) ? parsed.placesList : defaults.placesList,
     expenseItems: Array.isArray(parsed.expenseItems) ? parsed.expenseItems : defaults.expenseItems,
-    checkedIds: Array.isArray(parsed.checkedIds) ? parsed.checkedIds : defaults.checkedIds,
+    checklistItems: Array.isArray(parsed.checklistItems) ? parsed.checklistItems : defaults.checklistItems,
   };
 }
 

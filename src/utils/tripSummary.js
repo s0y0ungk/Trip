@@ -1,16 +1,15 @@
-import { checklistItems, calcTotalExpense } from "../data/mockData";
+import { calcTotalExpense } from "../data/mockData";
 import { formatDateLabel, countTripDays, getTripDateRange } from "./trip";
 import { groupExpensesByCategory } from "./expenses";
 
 /**
  * Derives the "여행 요약" view model from the same state the rest of the
  * app renders from (tripInfo, itineraryDays, placesList, expenseItems,
- * checkedIds — all owned by App.jsx and persisted to localStorage) so the
- * summary always reflects live data instead of a separately hardcoded
- * snapshot. checklistItems (the fixed item list, not its checked state)
- * still comes from mockData since it isn't part of the persisted state.
+ * checklistItems — all owned by App.jsx and persisted to
+ * localStorage/Supabase) so the summary always reflects live data instead
+ * of a separately hardcoded snapshot.
  */
-export function buildTripSummary({ tripInfo, itineraryDays, placesList, expenseItems, checkedIds }) {
+export function buildTripSummary({ tripInfo, itineraryDays, placesList, expenseItems, checklistItems }) {
   // Built from the trip's own date range (not just whichever days happen to
   // have an itineraryDays entry) so a day with zero items still shows up as
   // "0개 일정" instead of being silently omitted.
@@ -20,7 +19,7 @@ export function buildTripSummary({ tripInfo, itineraryDays, placesList, expenseI
   });
 
   const checklistTotal = checklistItems.length;
-  const checklistDone = checkedIds.length;
+  const checklistDone = checklistItems.filter((item) => item.checked).length;
   const checklistPercent = checklistTotal ? Math.round((checklistDone / checklistTotal) * 100) : 0;
 
   return {

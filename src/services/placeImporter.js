@@ -8,7 +8,9 @@ export class PlaceImportError extends Error {
 }
 
 /** Calls the server-side import API (POST /api/places/import) and returns
- * a normalized { name, image, address, category, description, url }. */
+ * a normalized { name, image, address, category, description, url,
+ * latitude, longitude } — latitude/longitude may be null when the source
+ * page didn't expose coordinates (usePlaceGeocoding fills them in later). */
 export async function importPlaceFromUrl(url) {
   let response;
   try {
