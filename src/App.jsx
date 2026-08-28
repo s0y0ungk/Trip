@@ -126,24 +126,95 @@ function App() {
     deletePlaceRemote(id);
   };
 
-  const addSchedule = (date, item) => {
-    setItineraryDays((prev) => addScheduleItem(prev, date, item));
+  // Reconciles the 준비물 items linked (via checklist_items.schedule_id) to
+  // one schedule against a fresh list of desired titles — matched existing
+  // items are left untouched (keeps their checked state, no wasted write),
+  // titles with no match are inserted, and linked items with no matching
+  // title are deleted. Used by both add and edit so repeated edits never
+  // pile up duplicate rows.
+  const syncPreparationItems = async (scheduleId, prepTitles) => {
     if (!tripInfo.id) return;
-    insertSchedule(tripInfo.id, date, item).then((saved) => {
-      if (!saved) return;
-      setItineraryDays((prev) =>
-        prev.map((day) =>
-          day.date === date
-            ? { ...day, items: day.items.map((existing) => (existing.id === item.id ? saved : existing)) }
-            : day
-        )
-      );
-    });
+    const remainingExisting = checklistItems.filter((c) => c.scheduleId === scheduleId);
+    const toInsertTitles = [];
+
+    for (const title of prepTitles) {
+      const matchIndex = remainingExisting.findIndex((c) => c.title === title);
+      if (matchIndex !== -1) {
+        remainingExisting.splice(matchIndex, 1);
+      } else {
+        toInsertTitles.push(title);
+      }
+    }
+
+    for (const stale of remainingExisting) {
+      deleteChecklistItem(stale.id);
+    }
+    for (const title of toInsertTitles) {
+      await addChecklistItem(title, scheduleId);
+    }
   };
 
-  const updateSchedule = (date, id, updates) => {
+  // Same idea as syncPreparationItems but for the single optional 경비 entry
+  // a schedule can carry: update it in place if the content changed, delete
+  // it if the user cleared the fields, insert it if it's new.
+  const syncScheduleExpense = async (scheduleId, date, expenseDraft) => {
+    if (!tripInfo.id) return;
+    const existingExpense = expenseItems.find((e) => e.scheduleId === scheduleId);
+
+    if (!expenseDraft) {
+      if (existingExpense) deleteExpense(existingExpense.id);
+      return;
+    }
+    if (existingExpense) {
+      if (existingExpense.title !== expenseDraft.title || existingExpense.amount !== expenseDraft.amount) {
+        updateExpense(existingExpense.id, { title: expenseDraft.title, amount: expenseDraft.amount });
+      }
+      return;
+    }
+    const newExpense = {
+      id: `expense-${crypto.randomUUID()}`,
+      category: "other",
+      title: expenseDraft.title,
+      amount: expenseDraft.amount,
+      date,
+      memo: "",
+      scheduleId,
+    };
+    await addExpense(newExpense);
+  };
+
+  // extras is { prepTitles?: string[], expenseDraft?: {title, amount}|null }
+  // — both optional so every existing caller (itinerary's own "+" add, the
+  // places page's "장소 -> 일정 추가" button) keeps working unchanged.
+  const addSchedule = async (date, item, extras = {}) => {
+    const { prepTitles = [], expenseDraft = null } = extras;
+    setItineraryDays((prev) => addScheduleItem(prev, date, item));
+    if (!tripInfo.id) return;
+
+    const saved = await insertSchedule(tripInfo.id, date, item);
+    if (!saved) {
+      console.error("[itinerary] insertSchedule failed — skipping linked 준비물/경비 inserts", { date, item });
+      return;
+    }
+    setItineraryDays((prev) =>
+      prev.map((day) =>
+        day.date === date
+          ? { ...day, items: day.items.map((existing) => (existing.id === item.id ? saved : existing)) }
+          : day
+      )
+    );
+
+    await syncPreparationItems(saved.id, prepTitles);
+    await syncScheduleExpense(saved.id, date, expenseDraft);
+  };
+
+  const updateSchedule = async (date, id, updates, extras = {}) => {
+    const { prepTitles = [], expenseDraft = null } = extras;
     setItineraryDays((prev) => updateScheduleItem(prev, date, id, updates));
     updateScheduleRemote(id, updates);
+
+    await syncPreparationItems(id, prepTitles);
+    await syncScheduleExpense(id, date, expenseDraft);
   };
 
   const deleteSchedule = (date, id) => {
@@ -151,13 +222,16 @@ function App() {
     deleteScheduleRemote(id);
   };
 
-  const addExpense = (item) => {
+  const addExpense = async (item) => {
     setExpenseItems((prev) => addExpenseToList(prev, item));
-    if (!tripInfo.id) return;
-    insertExpense(tripInfo.id, item).then((saved) => {
-      if (!saved) return;
-      setExpenseItems((prev) => prev.map((existing) => (existing.id === item.id ? saved : existing)));
-    });
+    if (!tripInfo.id) return null;
+    const saved = await insertExpense(tripInfo.id, item);
+    if (!saved) {
+      console.error("[expenses] insertExpense failed", { item });
+      return null;
+    }
+    setExpenseItems((prev) => prev.map((existing) => (existing.id === item.id ? saved : existing)));
+    return saved;
   };
 
   const updateExpense = (id, updates) => {
@@ -170,14 +244,17 @@ function App() {
     deleteExpenseRemote(id);
   };
 
-  const addChecklistItem = (title) => {
-    const item = { id: `checklist-${Date.now()}`, title, checked: false };
+  const addChecklistItem = async (title, scheduleId = null) => {
+    const item = { id: `checklist-${Date.now()}`, title, checked: false, scheduleId };
     setChecklistItems((prev) => [...prev, item]);
-    if (!tripInfo.id) return;
-    insertChecklistItem(tripInfo.id, item).then((saved) => {
-      if (!saved) return;
-      setChecklistItems((prev) => prev.map((existing) => (existing.id === item.id ? saved : existing)));
-    });
+    if (!tripInfo.id) return null;
+    const saved = await insertChecklistItem(tripInfo.id, item);
+    if (!saved) {
+      console.error("[checklist] insertChecklistItem failed", { title, scheduleId });
+      return null;
+    }
+    setChecklistItems((prev) => prev.map((existing) => (existing.id === item.id ? saved : existing)));
+    return saved;
   };
 
   const toggleChecklistItem = (id) => {
@@ -231,6 +308,8 @@ function App() {
             onUpdateSchedule={updateSchedule}
             onDeleteSchedule={deleteSchedule}
             placesList={placesList}
+            checklistItems={checklistItems}
+            expenseItems={expenseItems}
           />
         );
       case "places":

@@ -17,7 +17,8 @@
 }
 
 .field-box input,
-.field-box select {
+.field-box select,
+.field-box textarea {
   border: none;
   outline: none;
   width: 100%;
@@ -33,7 +34,13 @@
   appearance: auto;
 }
 
-.field-box input::placeholder {
+.field-box textarea {
+  resize: vertical;
+  line-height: 1.5;
+}
+
+.field-box input::placeholder,
+.field-box textarea::placeholder {
   color: var(--color-text-secondary);
 }
 

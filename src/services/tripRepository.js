@@ -171,6 +171,7 @@ function expenseFromRow(row) {
     amount: row.amount,
     date: row.date,
     memo: row.memo,
+    scheduleId: row.schedule_id,
   };
 }
 
@@ -182,15 +183,23 @@ function expenseToRow(tripId, expense) {
     amount: expense.amount,
     date: expense.date,
     memo: expense.memo,
+    schedule_id: expense.scheduleId ?? null,
   };
 }
 
-const EXPENSE_UPDATE_FIELDS = ["category", "title", "amount", "date", "memo"];
+const EXPENSE_UPDATE_FIELD_MAP = {
+  category: "category",
+  title: "title",
+  amount: "amount",
+  date: "date",
+  memo: "memo",
+  scheduleId: "schedule_id",
+};
 
 function expenseUpdatesToRow(updates) {
   const row = {};
-  for (const key of EXPENSE_UPDATE_FIELDS) {
-    if (key in updates) row[key] = updates[key];
+  for (const [clientKey, columnKey] of Object.entries(EXPENSE_UPDATE_FIELD_MAP)) {
+    if (clientKey in updates) row[columnKey] = updates[clientKey];
   }
   return row;
 }
@@ -334,19 +343,24 @@ export async function deleteSchedule(id) {
 // ---- checklist_items ------------------------------------------------------
 
 function checklistItemFromRow(row) {
-  return { id: row.id, title: row.title, checked: row.checked };
+  return { id: row.id, title: row.title, checked: row.checked, scheduleId: row.schedule_id };
 }
 
 function checklistItemToRow(tripId, item) {
-  return { trip_id: tripId, title: item.title, checked: item.checked ?? false };
+  return {
+    trip_id: tripId,
+    title: item.title,
+    checked: item.checked ?? false,
+    schedule_id: item.scheduleId ?? null,
+  };
 }
 
-const CHECKLIST_UPDATE_FIELDS = ["title", "checked"];
+const CHECKLIST_UPDATE_FIELD_MAP = { title: "title", checked: "checked", scheduleId: "schedule_id" };
 
 function checklistUpdatesToRow(updates) {
   const row = {};
-  for (const key of CHECKLIST_UPDATE_FIELDS) {
-    if (key in updates) row[key] = updates[key];
+  for (const [clientKey, columnKey] of Object.entries(CHECKLIST_UPDATE_FIELD_MAP)) {
+    if (clientKey in updates) row[columnKey] = updates[clientKey];
   }
   return row;
 }

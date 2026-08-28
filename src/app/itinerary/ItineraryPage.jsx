@@ -7,7 +7,16 @@ import Icon from "../../components/common/Icon";
 import { getTripDateRange, getDateParts } from "../../utils/trip";
 import { sortItemsByTime } from "../../utils/schedule";
 
-function ItineraryPage({ tripInfo, itineraryDays, onAddSchedule, onUpdateSchedule, onDeleteSchedule, placesList }) {
+function ItineraryPage({
+  tripInfo,
+  itineraryDays,
+  onAddSchedule,
+  onUpdateSchedule,
+  onDeleteSchedule,
+  placesList,
+  checklistItems,
+  expenseItems,
+}) {
   const dateRange = getTripDateRange(tripInfo.startDate, tripInfo.endDate);
 
   const [activeDate, setActiveDate] = useState(dateRange[0] ?? null);
@@ -29,10 +38,12 @@ function ItineraryPage({ tripInfo, itineraryDays, onAddSchedule, onUpdateSchedul
 
   const handleSubmitSchedule = (values) => {
     if (!currentDate) return;
+    const { prepTitles, expenseDraft, ...scheduleFields } = values;
+    const extras = { prepTitles, expenseDraft };
     if (modalState.editingItem) {
-      onUpdateSchedule(currentDate, modalState.editingItem.id, values);
+      onUpdateSchedule(currentDate, modalState.editingItem.id, scheduleFields, extras);
     } else {
-      onAddSchedule(currentDate, { id: `schedule-${Date.now()}`, ...values });
+      onAddSchedule(currentDate, { id: `schedule-${Date.now()}`, ...scheduleFields }, extras);
     }
     closeModal();
   };
@@ -97,6 +108,8 @@ function ItineraryPage({ tripInfo, itineraryDays, onAddSchedule, onUpdateSchedul
         onSubmit={handleSubmitSchedule}
         initialValues={modalState.editingItem}
         placesList={placesList}
+        checklistItems={checklistItems}
+        expenseItems={expenseItems}
       />
     </div>
   );
