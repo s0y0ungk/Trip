@@ -19,7 +19,7 @@ export default defineConfig([
     },
   },
   {
-    files: ['src/server/**/*.js', 'vite.config.js'],
+    files: ['src/server/**/*.js', 'api/**/*.js', 'vite.config.js'],
     languageOptions: {
       globals: globals.node,
     },

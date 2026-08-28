@@ -10,6 +10,15 @@ const STATUS_BY_CODE = {
 };
 
 function readJsonBody(req) {
+  // Vercel's Node.js serverless runtime pre-parses the request body into
+  // req.body before the handler ever runs (the underlying stream is
+  // already consumed by then, so req.on("data") would never fire there) —
+  // Vite's raw dev/preview middleware has no such helper, req.body is
+  // undefined, and the manual stream read below is what actually runs.
+  if (req.body !== undefined) {
+    return Promise.resolve(typeof req.body === "string" ? JSON.parse(req.body) : req.body);
+  }
+
   return new Promise((resolve, reject) => {
     let raw = "";
     req.on("data", (chunk) => {
@@ -37,8 +46,10 @@ function sendJson(res, status, body) {
   res.end(JSON.stringify(body));
 }
 
-/** POST /api/places/import handler shared by Vite's dev and preview servers. */
-async function handleImportRequest(req, res) {
+/** POST /api/places/import handler — shared by Vite's dev/preview servers
+ * (via the plugin below) and the Vercel serverless function at
+ * api/places/import.js (production, where Vite's own server doesn't run). */
+export async function handleImportRequest(req, res) {
   if (req.method !== "POST") {
     sendJson(res, 405, { error: true, code: "METHOD_NOT_ALLOWED", message: "허용되지 않은 요청입니다." });
     return;
@@ -88,8 +99,10 @@ export function placesApiPlugin() {
   };
 }
 
-/** GET /api/geocode?q=... handler shared by Vite's dev and preview servers. */
-async function handleGeocodeRequest(req, res) {
+/** GET /api/geocode?q=... handler — shared by Vite's dev/preview servers and
+ * the Vercel serverless function at api/geocode.js (see handleImportRequest
+ * above for why production needs a separate entry point). */
+export async function handleGeocodeRequest(req, res) {
   if (req.method !== "GET") {
     sendJson(res, 405, { error: true, code: "METHOD_NOT_ALLOWED", message: "허용되지 않은 요청입니다." });
     return;
