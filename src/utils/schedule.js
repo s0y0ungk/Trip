@@ -16,6 +16,20 @@ export function getCategoryInfo(value) {
   return SCHEDULE_CATEGORIES.find((category) => category.value === value) || DEFAULT_CATEGORY;
 }
 
+const PLACE_TO_SCHEDULE_CATEGORY = {
+  맛집: "food",
+  카페: "cafe",
+  관광: "tour",
+  숙소: "stay",
+  쇼핑: "shopping",
+};
+
+/** Maps a place's category (맛집/카페/관광/숙소/쇼핑/기타) to the matching
+ * schedule category value, used when adding a place to the itinerary. */
+export function placeCategoryToScheduleCategory(placeCategory) {
+  return PLACE_TO_SCHEDULE_CATEGORY[placeCategory] || "other";
+}
+
 /** Ascending by "HH:MM" time; items missing a time sort first. */
 export function sortItemsByTime(items) {
   return [...items].sort((a, b) => (a.time || "").localeCompare(b.time || ""));

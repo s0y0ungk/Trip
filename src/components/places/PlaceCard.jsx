@@ -2,7 +2,7 @@ import { useState } from "react";
 import Icon from "../common/Icon";
 import ItemMenu from "../common/ItemMenu";
 
-function PlaceCard({ place, onDelete, readOnly = false }) {
+function PlaceCard({ place, onDelete, onAddToItinerary, readOnly = false }) {
   const description = place.description ?? place.desc ?? "";
   const [confirmingDelete, setConfirmingDelete] = useState(false);
 
@@ -41,7 +41,12 @@ function PlaceCard({ place, onDelete, readOnly = false }) {
             <span />
           )}
           {!readOnly && (
-            <button type="button" className="place-add-btn" aria-label={`${place.name} 일정에 추가`}>
+            <button
+              type="button"
+              className="place-add-btn"
+              aria-label={`${place.name} 일정에 추가`}
+              onClick={() => onAddToItinerary?.(place)}
+            >
               <Icon name="plus" size={16} strokeWidth={2} />
             </button>
           )}

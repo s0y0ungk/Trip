@@ -241,6 +241,7 @@ function App() {
             onAddPlace={addPlace}
             onUpdatePlace={updatePlace}
             onDeletePlace={deletePlace}
+            onAddSchedule={addSchedule}
             onBack={() => navigate(previousNavPage)}
           />
         );

@@ -6,9 +6,11 @@ import PlaceImportForm from "../../components/places/PlaceImportForm";
 import PlaceImportLoading from "../../components/places/PlaceImportLoading";
 import PlacePreview from "../../components/places/PlacePreview";
 import TripMap from "../../components/map/TripMap";
+import AddPlaceToScheduleModal from "../../components/itinerary/AddPlaceToScheduleModal";
 import { placeCategories } from "../../data/mockData";
 import { importPlaceFromUrl } from "../../services/placeImporter";
 import { usePlaceGeocoding } from "../../hooks/usePlaceGeocoding";
+import { placeCategoryToScheduleCategory } from "../../utils/schedule";
 
 function isLikelyUrl(value) {
   try {
@@ -19,7 +21,7 @@ function isLikelyUrl(value) {
   }
 }
 
-function PlacesPage({ tripInfo, placesList, onAddPlace, onUpdatePlace, onDeletePlace, onBack }) {
+function PlacesPage({ tripInfo, placesList, onAddPlace, onUpdatePlace, onDeletePlace, onAddSchedule, onBack }) {
   const [category, setCategory] = useState("전체");
   const [keyword, setKeyword] = useState("");
   const [viewMode, setViewMode] = useState("list"); // list | map
@@ -28,6 +30,8 @@ function PlacesPage({ tripInfo, placesList, onAddPlace, onUpdatePlace, onDeleteP
   const [importStatus, setImportStatus] = useState("idle"); // idle | loading | preview | error
   const [importError, setImportError] = useState("");
   const [previewData, setPreviewData] = useState(null);
+
+  const [scheduleTargetPlace, setScheduleTargetPlace] = useState(null);
 
   usePlaceGeocoding(viewMode === "map" ? placesList : [], tripInfo.destination, onUpdatePlace);
 
@@ -80,6 +84,21 @@ function PlacesPage({ tripInfo, placesList, onAddPlace, onUpdatePlace, onDeleteP
     setImportStatus("idle");
     setPreviewData(null);
     setImportUrl("");
+  };
+
+  const handleAddToScheduleConfirm = (date) => {
+    if (!scheduleTargetPlace) return;
+    const now = new Date();
+    const time = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+    onAddSchedule(date, {
+      id: `schedule-${Date.now()}`,
+      time,
+      title: scheduleTargetPlace.name,
+      description: "",
+      category: placeCategoryToScheduleCategory(scheduleTargetPlace.category),
+      placeId: scheduleTargetPlace.id,
+    });
+    setScheduleTargetPlace(null);
   };
 
   return (
@@ -142,7 +161,12 @@ function PlacesPage({ tripInfo, placesList, onAddPlace, onUpdatePlace, onDeleteP
         <>
           <div className="place-list">
             {filteredPlaces.map((place) => (
-              <PlaceCard key={place.id} place={place} onDelete={onDeletePlace} />
+              <PlaceCard
+                key={place.id}
+                place={place}
+                onDelete={onDeletePlace}
+                onAddToItinerary={setScheduleTargetPlace}
+              />
             ))}
           </div>
 
@@ -157,6 +181,14 @@ function PlacesPage({ tripInfo, placesList, onAddPlace, onUpdatePlace, onDeleteP
       ) : (
         <TripMap places={filteredPlaces} />
       )}
+
+      <AddPlaceToScheduleModal
+        open={Boolean(scheduleTargetPlace)}
+        place={scheduleTargetPlace}
+        tripInfo={tripInfo}
+        onClose={() => setScheduleTargetPlace(null)}
+        onConfirm={handleAddToScheduleConfirm}
+      />
     </div>
   );
 }
